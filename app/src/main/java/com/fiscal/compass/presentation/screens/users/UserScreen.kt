@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.fiscal.compass.domain.model.base.User
-import com.fiscal.compass.domain.model.rbac.Role
 import com.fiscal.compass.ui.theme.FiscalCompassTheme
 import java.util.Date
 
@@ -239,13 +238,6 @@ fun UserItem(user: User) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                
-                Text(
-                    text = user.userType.name,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
             }
         }
     }
@@ -335,7 +327,6 @@ fun UserScreenPreview_Content() {
             userId = "1",
             username = "john_doe",
             email = "john@example.com",
-            userType = Role.ADMIN,
             createdAt = Date(),
             updatedAt = Date()
         ),
@@ -343,7 +334,6 @@ fun UserScreenPreview_Content() {
             userId = "2",
             username = "jane_smith",
             email = "jane@example.com",
-            userType = Role.EMPLOYEE,
             createdAt = Date(),
             updatedAt = Date()
         )
@@ -369,7 +359,6 @@ fun UserScreenPreview_Refreshing() {
             userId = "1",
             username = "john_doe",
             email = "john@example.com",
-            userType = Role.ADMIN,
             createdAt = Date(),
             updatedAt = Date()
         )
@@ -395,7 +384,6 @@ fun UserScreenPreview_Paginating() {
             userId = "1",
             username = "john_doe",
             email = "john@example.com",
-            userType = Role.ADMIN,
             createdAt = Date(),
             updatedAt = Date()
         ),
@@ -403,7 +391,6 @@ fun UserScreenPreview_Paginating() {
             userId = "2",
             username = "jane_smith",
             email = "jane@example.com",
-            userType = Role.EMPLOYEE,
             createdAt = Date(),
             updatedAt = Date()
         )
@@ -429,7 +416,6 @@ fun UserScreenPreview_PaginationError() {
             userId = "1",
             username = "john_doe",
             email = "john@example.com",
-            userType = Role.ADMIN,
             createdAt = Date(),
             updatedAt = Date()
         )

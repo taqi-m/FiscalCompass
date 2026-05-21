@@ -84,36 +84,16 @@ class AuthViewModel @Inject constructor(
 
     private fun navigateToHome(appNavController: NavHostController) {
         viewModelScope.launch {
-            sessionUseCase.getUserType().collect { resource ->
-                when (resource) {
-                    is Resource.Success -> {
-                        var route: String = MainScreens.AdminHome.route
-                        /*if (resource.data == "employee") {
-                            route = MainScreens.EmployeeHome.route
-                        }*/
-                        appNavController.navigate(route) {
-                            popUpTo(appNavController.graph.startDestinationId) {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-
-                    is Resource.Error -> {
-                        // Handle error case, maybe show a message to the user
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = resource.message ?: "Unknown error"
-                            )
-                        }
-                    }
-
-                    is Resource.Loading -> {
-                        // Show loading state if needed
-                    }
+            var route: String = MainScreens.AdminHome.route
+            /*if (resource.data == "employee") {
+                route = MainScreens.EmployeeHome.route
+            }*/
+            appNavController.navigate(route) {
+                popUpTo(appNavController.graph.startDestinationId) {
+                    inclusive = true
                 }
+                launchSingleTop = true
+                restoreState = true
             }
         }
     }

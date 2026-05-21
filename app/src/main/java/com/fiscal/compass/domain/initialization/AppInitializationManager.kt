@@ -2,12 +2,14 @@ package com.fiscal.compass.domain.initialization
 
 import android.util.Log
 import com.fiscal.compass.data.network.NetworkManager
+import com.fiscal.compass.domain.initialization.steps.CategoriesInitStep
+import com.fiscal.compass.domain.initialization.steps.ExpensesInitStep
+import com.fiscal.compass.domain.initialization.steps.IncomesInitStep
 import com.fiscal.compass.domain.initialization.steps.InitializationStep
+import com.fiscal.compass.domain.initialization.steps.PersonsInitStep
+import com.fiscal.compass.domain.initialization.steps.UsersInitStep
 import com.fiscal.compass.domain.model.sync.SyncType
-import com.fiscal.compass.domain.repository.AuthRepository
 import com.fiscal.compass.domain.sync.SyncDependencyManager
-import com.fiscal.compass.domain.userBehaviour.UserBehaviorFactory
-import com.fiscal.compass.domain.userBehaviour.UserBehaviorStrategy
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,11 +42,14 @@ data class InitializationStatus(
  */
 @Singleton
 class AppInitializationManager @Inject constructor(
-    private val behaviorFactory: UserBehaviorFactory,
-    private val authRepository: AuthRepository,
     private val dependencyManager: SyncDependencyManager,
     private val networkManager: NetworkManager,
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val usersStep: UsersInitStep,
+    private val categoriesStep: CategoriesInitStep,
+    private val personsStep: PersonsInitStep,
+    private val expensesStep: ExpensesInitStep,
+    private val incomesStep: IncomesInitStep
 ) {
 
     private lateinit var coroutineScope: CoroutineScope
@@ -70,38 +75,6 @@ class AppInitializationManager @Inject constructor(
             return true
         }
 
-        // Get user role - NO when statement here!
-        val userRole = authRepository.getUserRole()
-        if (userRole == null) {
-            Log.e(TAG, "Unable to determine user role")
-            updateStatus { copy(error = "Unable to determine user role") }
-            return false
-        }
-
-        // Get strategy polymorphically (map lookup in factory - NO when!)
-        val strategy = try {
-            behaviorFactory.getStrategy(userRole)
-        } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "No strategy for role: $userRole", e)
-            updateStatus { copy(error = "Invalid user role") }
-            return false
-        }
-
-        Log.d(TAG, "Using strategy for role: $userRole")
-
-        // Check if skip (polymorphic call - NO when!)
-        if (strategy.shouldSkipInitialization()) {
-            Log.d(TAG, "Initialization skipped for role: $userRole")
-            updateStatus {
-                copy(
-                    isCompleted = true,
-                    progress = 1f,
-                    currentStep = null
-                )
-            }
-            return true
-        }
-
         updateStatus {
             copy(
                 isInitializing = true,
@@ -110,12 +83,17 @@ class AppInitializationManager @Inject constructor(
             )
         }
 
-        // Get steps from strategy (returns different lists per role - NO when!)
-        val steps = strategy.getInitializationSteps()
+        // Execute all steps for every user
+        val steps = listOf(
+            usersStep,
+            categoriesStep,
+            personsStep,
+            expensesStep,
+            incomesStep
+        )
 
         return try {
-            // Execute steps polymorphically - NO when statements!
-            executeSteps(steps, userId, strategy)
+            executeSteps(steps, userId)
         } catch (e: Exception) {
             Log.e(TAG, "Initialization failed", e)
             updateStatus {
@@ -129,13 +107,11 @@ class AppInitializationManager @Inject constructor(
     }
 
     /**
-     * Executes initialization steps using pure polymorphism.
-     * NO when statements - just iterates and calls polymorphic methods!
+     * Executes initialization steps.
      */
     private suspend fun executeSteps(
         steps: List<InitializationStep>,
-        userId: String,
-        strategy: UserBehaviorStrategy
+        userId: String
     ): Boolean {
         val totalSteps = steps.size
         var completedCount = 0
@@ -181,9 +157,6 @@ class AppInitializationManager @Inject constructor(
 
                 Log.d(TAG, "Completed step: $stepName")
             }
-
-            // Post-initialization hook (polymorphic)
-            strategy.onInitializationComplete(userId)
 
             // Mark all complete
             dependencyManager.markAsInitialized(SyncType.ALL, userId)

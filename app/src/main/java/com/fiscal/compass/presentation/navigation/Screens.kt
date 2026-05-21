@@ -25,7 +25,6 @@ sealed class MainScreens(val route: String) {
     object Categories : MainScreens("categories_screen")
     object Person : MainScreens("person_screen")
     object Jobs : MainScreens("jobs_screen")
-    object CreateUser : MainScreens("create_user_screen")
 
     object TransactionDetail : MainScreens("transaction_detail_screen/{transaction}") {
         fun passTransaction(transaction: String): String =
@@ -68,11 +67,6 @@ sealed class HomeBottomScreen(
     )
     object People : HomeBottomScreen(
         "people", "People",
-        R.drawable.ic_outlined_employees_24,
-        R.drawable.ic_filled_employees_24
-    )
-    object Users : HomeBottomScreen(
-        "users", "Users",
         R.drawable.ic_outlined_employees_24,
         R.drawable.ic_filled_employees_24
     )

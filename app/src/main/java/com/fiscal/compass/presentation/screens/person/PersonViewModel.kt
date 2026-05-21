@@ -3,9 +3,7 @@ package com.fiscal.compass.presentation.screens.person
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fiscal.compass.domain.model.rbac.Permission
 import com.fiscal.compass.domain.service.PersonService
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import com.fiscal.compass.domain.util.PersonType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -19,16 +17,11 @@ import javax.inject.Inject
 @HiltViewModel
 class PersonViewModel @Inject constructor(
     private val personService: PersonService,
-    private val checkPermissionUseCase: CheckPermissionUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     companion object {
         private const val KEY_SELECTED_TYPE = "selected_type"
-    }
-
-    private suspend fun checkPermission(permission: Permission): Boolean {
-        return checkPermissionUseCase(permission)
     }
 
     private val _state = MutableStateFlow(
@@ -44,11 +37,6 @@ class PersonViewModel @Inject constructor(
         coroutineScope.launch(Dispatchers.IO) {
             _state.update {
                 it.copy(
-                    permissions = PersonPermissions(
-                        canAdd = checkPermission(Permission.ADD_PERSON),
-                        canEdit = checkPermission(Permission.EDIT_PERSON),
-                        canDelete = checkPermission(Permission.DELETE_PERSON)
-                    ),
                     displayState = PersonDisplayState.Loading
                 )
             }

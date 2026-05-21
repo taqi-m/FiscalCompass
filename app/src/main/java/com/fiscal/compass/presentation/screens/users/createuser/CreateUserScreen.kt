@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.fiscal.compass.domain.model.rbac.Role as UserRole
 import com.fiscal.compass.ui.theme.FiscalCompassTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -208,13 +207,6 @@ private fun CreateUserContent(
             enabled = !state.isLoading
         )
 
-        // Role Selection
-        RoleSelectionCard(
-            selectedRole = state.selectedRole,
-            onRoleSelected = { onEvent(CreateUserEvent.RoleChanged(it)) },
-            enabled = !state.isLoading
-        )
-
         Spacer(modifier = Modifier.height(8.dp))
 
         // Create Button
@@ -252,10 +244,11 @@ private fun CreateUserContent(
 
 @Composable
 private fun RoleSelectionCard(
-    selectedRole: UserRole,
-    onRoleSelected: (UserRole) -> Unit,
+    selectedRole: String,
+    onRoleSelected: (String) -> Unit,
     enabled: Boolean
 ) {
+    val roles = listOf("admin", "employee")
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -268,7 +261,7 @@ private fun RoleSelectionCard(
                 .padding(16.dp)
         ) {
             Text(
-                text = "User Role",
+                text = "User Type",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -276,7 +269,7 @@ private fun RoleSelectionCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Column(Modifier.selectableGroup()) {
-                UserRole.entries.forEach { role ->
+                roles.forEach { role ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -298,7 +291,7 @@ private fun RoleSelectionCard(
                             modifier = Modifier.padding(start = 8.dp)
                         ) {
                             Text(
-                                text = role.name,
+                                text = role.replaceFirstChar { it.uppercase() },
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Text(
@@ -314,10 +307,11 @@ private fun RoleSelectionCard(
     }
 }
 
-private fun getRoleDescription(role: UserRole): String {
+private fun getRoleDescription(role: String): String {
     return when (role) {
-        UserRole.ADMIN -> "Full access to all features including user management"
-        UserRole.EMPLOYEE -> "Can add transactions and view own data only"
+        "admin" -> "Full access to all features (Standard in flat model)"
+        "employee" -> "Standard access (Standard in flat model)"
+        else -> ""
     }
 }
 
@@ -358,8 +352,7 @@ fun CreateUserScreenPreview_FilledForm() {
                 name = "John Doe",
                 email = "john@example.com",
                 password = "password123",
-                confirmPassword = "password123",
-                selectedRole = UserRole.EMPLOYEE
+                confirmPassword = "password123"
             ),
             hasPermission = true,
             onEvent = {},

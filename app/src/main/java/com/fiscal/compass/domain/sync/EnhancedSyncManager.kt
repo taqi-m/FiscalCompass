@@ -1,14 +1,12 @@
 package com.fiscal.compass.domain.sync
 
 import android.util.Log
-import com.fiscal.compass.domain.model.rbac.Permission
 import com.fiscal.compass.data.remote.sync.CategorySyncManager
 import com.fiscal.compass.data.remote.sync.ExpenseSyncManager
 import com.fiscal.compass.data.remote.sync.IncomeSyncManager
 import com.fiscal.compass.data.remote.sync.PersonSyncManager
 import com.fiscal.compass.data.remote.sync.UserSyncManager
 import com.fiscal.compass.domain.model.sync.SyncType
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -18,7 +16,6 @@ class EnhancedSyncManager @Inject constructor(
     private val auth: FirebaseAuth,
     private val timestampManager: SyncTimestampManager,
     private val dependencyManager: SyncDependencyManager,
-    private val checkPermissionUseCase: CheckPermissionUseCase,
     private val categorySyncManager: CategorySyncManager,
     private val personSyncManager: PersonSyncManager,
     private val userSyncManager: UserSyncManager,
@@ -79,23 +76,17 @@ suspend fun syncAllData(): Flow<Int> = flow {
     }
 
     suspend fun syncPersons() {
-        if (checkPermissionUseCase(Permission.ADD_PERSON)) {
-            personSyncManager.uploadLocalPersons()
-        }
+        personSyncManager.uploadLocalPersons()
         personSyncManager.downloadRemotePersons()
     }
 
     suspend fun syncCategories() {
-        if (checkPermissionUseCase(Permission.ADD_CATEGORY)) {
-            categorySyncManager.uploadLocalCategories()
-        }
+        categorySyncManager.uploadLocalCategories()
         categorySyncManager.downloadRemoteCategories()
     }
 
     suspend fun syncUsers() {
-        if (checkPermissionUseCase(Permission.SYNC_ALL_USERS_DATA)) {
-            userSyncManager.downloadAllUsers()
-        }
+        userSyncManager.downloadAllUsers()
     }
 
     suspend fun initializeUsers(userId: String) {

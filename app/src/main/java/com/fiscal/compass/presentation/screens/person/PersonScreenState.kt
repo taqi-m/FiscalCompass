@@ -16,7 +16,6 @@ data class PersonState(
     val selectedType: String = PersonType.CUSTOMER.name,
     val uiState: PersonUiState = PersonUiState.Idle,
     val dialogState: PersonDialogState = PersonDialogState.Hidden,
-    val permissions: PersonPermissions = PersonPermissions(),
     val displayState: PersonDisplayState = PersonDisplayState.Loading
 )
 
@@ -32,13 +31,6 @@ sealed interface PersonDisplayState {
     data class Error(val message: String) : PersonDisplayState
     data class Content(val data: PersonContentData) : PersonDisplayState
 }
-
-// Unified permissions
-data class PersonPermissions(
-    val canAdd: Boolean = false,
-    val canEdit: Boolean = false,
-    val canDelete: Boolean = false
-)
 
 // Unified dialog state
 sealed class PersonDialogState {

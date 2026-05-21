@@ -3,7 +3,6 @@ package com.fiscal.compass.data.repositories
 import com.fiscal.compass.data.local.model.UserEntity
 import com.fiscal.compass.domain.model.Resource
 import com.fiscal.compass.domain.model.dto.UserInfo
-import com.fiscal.compass.domain.model.rbac.Role
 import com.fiscal.compass.domain.repository.AppPreferenceRepository
 import com.fiscal.compass.domain.repository.AuthRepository
 import com.fiscal.compass.domain.repository.UserRepository
@@ -32,29 +31,18 @@ class AuthRepositoryImpl @Inject constructor(
         try {
             val currentTimestamp = Timestamp.now().toDate().time
             val result = firebaseAuth.signInWithEmailAndPassword(email, password).await()
-            val user = result.user
-            if (user == null) {
-                return Resource.Error("Authentication failed: User is null")
-            }
+            val user = result.user ?: return Resource.Error("Authentication failed: User is null")
             val uuid = user.uid
             val userInfo = firebaseFirestore.collection("users")
                 .document(uuid)
                 .get().await()
-            val userType = userInfo.getString("userType")
             val userName = userInfo.getString("name")
             val userEmail = userInfo.getString("email")
-            if (userType != null && userName != null && userEmail != null) {
+            if (userName != null && userEmail != null) {
                 appPreferences.setUserLoggedIn(true)
-                appPreferences.setUserType(userType)
                 appPreferences.setUserInfo(userName, userEmail)
                 userRepository.addUser(
-                    UserEntity(
-                        userId = uuid,
-                        username = userName,
-                        email = userEmail,
-                        userType = userType,
-                        lastLoginAt = currentTimestamp
-                    )
+                    UserEntity(uuid, userName, userEmail, lastLoginAt = currentTimestamp)
                 )
                 return (Resource.Success(result))
             } else {
@@ -66,13 +54,14 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun signUpUser(
-        name: String, email: String, password: String, userType: String
+        name: String, email: String, password: String
     ): Flow<Resource<AuthResult>> = flow {
         emit(Resource.Loading())
         val result = firebaseAuth.createUserWithEmailAndPassword(email, password).await()
         val uuid = result.user?.uid
         val user = hashMapOf(
-            "name" to name, "email" to email, "userType" to userType
+            "name" to name,
+            "email" to email
         )
         firebaseFirestore.collection("users").document(uuid ?: "").set(user).await()
         emit(Resource.Success(result))
@@ -91,7 +80,6 @@ class AuthRepositoryImpl @Inject constructor(
             emit(Resource.Error(e.message ?: "An error occurred during sign out"))
         } finally {
             appPreferences.setUserLoggedIn(false)
-            appPreferences.removeUserType()
             emit(Resource.Success("User logged out successfully"))
         }
     }
@@ -101,39 +89,6 @@ class AuthRepositoryImpl @Inject constructor(
     override fun isUserLoggedIn(): Boolean {
         return appPreferences.isUserLoggedIn()
     }
-
-    override fun getUserType(): Flow<Resource<String>> = flow {
-        emit(Resource.Loading())
-        var userType: String? = appPreferences.getUserType()
-        if (userType != null) {
-            emit(Resource.Success(userType))
-            return@flow
-        }
-
-        val uid = firebaseAuth.currentUser?.uid ?: ""
-        if (uid.isEmpty()) {
-            emit(Resource.Error("User not logged in"))
-            return@flow
-        }
-
-        val document = firebaseFirestore.collection("users").document(uid).get().await()
-        if (!document.exists()) {
-            emit(Resource.Error("User document does not exist"))
-        }
-        userType = document.getString("userType")
-        userType?.let {
-            appPreferences.setUserType(it)
-            emit(Resource.Success(it))
-        } ?: emit(Resource.Error("User type not found"))
-    }.catch { e ->
-        emit(Resource.Error(e.message ?: "An error occurred while fetching user type"))
-    }
-
-    override fun getUserRole(): Role? {
-        val userType = appPreferences.getUserType() ?: return null
-        return Role.fromString(userType)
-    }
-
 
     override suspend fun getUserInfo(): Resource<UserInfo> {
         try {

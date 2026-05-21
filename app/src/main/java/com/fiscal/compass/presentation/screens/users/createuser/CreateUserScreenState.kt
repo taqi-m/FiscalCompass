@@ -1,13 +1,10 @@
 package com.fiscal.compass.presentation.screens.users.createuser
 
-import com.fiscal.compass.domain.model.rbac.Role
-
 data class CreateUserScreenState(
     val name: String = "",
     val email: String = "",
     val password: String = "",
     val confirmPassword: String = "",
-    val selectedRole: Role = Role.EMPLOYEE,
     val isLoading: Boolean = false,
     val error: String? = null,
     val isSuccess: Boolean = false,

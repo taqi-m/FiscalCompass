@@ -50,8 +50,7 @@ interface UserService {
     suspend fun addUserToDatabase(
         userId: String,
         username: String,
-        email: String,
-        userType: String
+        email: String
     ): Result<Any>
     
     /**

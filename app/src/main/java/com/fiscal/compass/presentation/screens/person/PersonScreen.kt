@@ -204,16 +204,12 @@ fun PersonScreenContent(
             modifier = Modifier
                 .weight(1f),
             persons = contentData.filteredPersons,
-            onEditPersonClick = if (state.permissions.canEdit) {
-                { person ->
-                    onNavigate(PersonNavigation.NavigateToEditPerson(person))
-                }
-            } else null,
-            onDeletePersonClick = if (state.permissions.canDelete) {
-                { person ->
-                    onEvent(PersonEvent.OnPersonDialogToggle(PersonDialogToggle.Delete(person)))
-                }
-            } else null,
+            onEditPersonClick = { person ->
+                onNavigate(PersonNavigation.NavigateToEditPerson(person))
+            },
+            onDeletePersonClick = { person ->
+                onEvent(PersonEvent.OnPersonDialogToggle(PersonDialogToggle.Delete(person)))
+            },
         )
     }
 }
@@ -307,7 +303,6 @@ fun PersonScreenPreview() {
     FiscalCompassTheme {
         PersonScreen(
             state = PersonState(
-                permissions = PersonPermissions(canAdd = true),
                 displayState = PersonDisplayState.Content(
                     PersonContentData(
                         persons = listOf(

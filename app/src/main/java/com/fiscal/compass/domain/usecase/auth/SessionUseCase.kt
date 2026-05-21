@@ -18,8 +18,4 @@ class SessionUseCase @Inject constructor(
 
     fun getCurrentUser() = authRepository.getCurrentUser()
 
-    fun getUserType(): Flow<Resource<String>> {
-        return authRepository.getUserType()
-    }
-
 }

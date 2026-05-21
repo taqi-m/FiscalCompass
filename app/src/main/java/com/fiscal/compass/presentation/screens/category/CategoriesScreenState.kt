@@ -29,9 +29,6 @@ sealed class CategoriesDialog {
 
 data class CategoriesScreenState(
     val uiState: UiState = UiState.Idle,
-    val canAdd: Boolean = false,
-    val canEdit: Boolean = false,
-    val canDelete: Boolean = false,
     val categories: List<CategoryUi> = emptyList(),
     val transactionType: TransactionType = TransactionType.entries.first(),
     val currentDialog: CategoriesDialog = CategoriesDialog.Hidden,

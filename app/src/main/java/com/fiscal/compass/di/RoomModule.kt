@@ -28,7 +28,7 @@ object RoomModule {
             .databaseBuilder(
                 context,
                 AppDatabase::class.java,
-                "unique-plant-db"
+                "fiscal-compass-db"
             )
             .build()
     }
