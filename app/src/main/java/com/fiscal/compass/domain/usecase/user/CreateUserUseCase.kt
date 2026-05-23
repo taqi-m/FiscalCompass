@@ -1,7 +1,6 @@
 package com.fiscal.compass.domain.usecase.user
 
 import com.fiscal.compass.domain.model.Resource
-import com.fiscal.compass.domain.model.rbac.Role
 import com.google.firebase.functions.FirebaseFunctions
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -21,14 +20,12 @@ class CreateUserUseCase @Inject constructor(
      * @param name The display name for the new user
      * @param email The email address for the new user
      * @param password The password for the new user
-     * @param role The role to assign to the new user (ADMIN or EMPLOYEE)
      * @return Flow emitting Resource states (Loading, Success, Error)
      */
     operator fun invoke(
         name: String,
         email: String,
-        password: String,
-        role: Role
+        password: String
     ): Flow<Resource<String>> = flow {
         emit(Resource.Loading())
 
@@ -37,7 +34,6 @@ class CreateUserUseCase @Inject constructor(
                 "name" to name,
                 "email" to email,
                 "password" to password,
-                "userType" to role.name.lowercase()
             )
 
             val result = functions

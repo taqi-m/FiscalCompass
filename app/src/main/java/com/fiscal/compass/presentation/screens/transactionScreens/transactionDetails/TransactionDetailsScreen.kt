@@ -192,16 +192,14 @@ private fun TransactionCardContent(
             category = state.category,
             personUi = state.person
         )
-        if (state.canEdit) {
-            DeleteAndUpdateCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(72.dp)
-                    .padding(vertical = 8.dp),
-                onDeleteClick = onDeleteClick,
-                onUpdateClick = onUpdateClick
-            )
-        }
+        DeleteAndUpdateCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .padding(vertical = 8.dp),
+            onDeleteClick = onDeleteClick,
+            onUpdateClick = onUpdateClick
+        )
         CardRowDivider()
         Text(
             text = "${state.transaction?.formatedDate},  ${state.transaction?.formatedTime}",
@@ -467,7 +465,6 @@ fun TransactionDetailsScreenPreview() {
                 transaction = TransactionUi.dummy,
                 category = CategoryUi.dummy,
                 person = PersonUi.dummy,
-                canEdit = true,
             ),
             onEvent = {},
         )

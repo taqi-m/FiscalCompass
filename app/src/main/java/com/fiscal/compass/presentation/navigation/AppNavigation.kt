@@ -157,25 +157,6 @@ fun AppNavigation(
         }
 
         composable(
-            MainScreens.CreateUser.route,
-            enterTransition = { navEnterFromRight },
-            exitTransition = { navExitToRight },
-            popEnterTransition = { navEnterFromRight },
-            popExitTransition = { navExitToRight }
-        ) { backStackEntry ->
-            val createUserViewModel: CreateUserViewModel =
-                hiltViewModel(backStackEntry)
-            val state by createUserViewModel.state.collectAsState()
-            val hasPermission by createUserViewModel.hasPermission.collectAsState()
-            CreateUserScreen(
-                state = state,
-                hasPermission = hasPermission,
-                onEvent = createUserViewModel::onEvent,
-                onNavigateBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(
             route = MainScreens.Categories.route,
             enterTransition = { navEnterFromRight },
             exitTransition = { navExitToRight },

@@ -2,9 +2,7 @@ package com.fiscal.compass.presentation.screens.users
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fiscal.compass.domain.model.rbac.Permission
 import com.fiscal.compass.domain.service.UserService
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,25 +13,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UserViewModel @Inject constructor(
-    private val userService: UserService,
-    private val checkPermissionUseCase: CheckPermissionUseCase
+    private val userService: UserService
 ): ViewModel(){
 
     private val _state = MutableStateFlow(UserScreenState())
     val state = _state.asStateFlow()
 
-    private val _canManageUsers = MutableStateFlow(false)
+    private val _canManageUsers = MutableStateFlow(true)
     val canManageUsers: StateFlow<Boolean> = _canManageUsers.asStateFlow()
-
-    init {
-        checkManageUsersPermission()
-    }
-
-    private fun checkManageUsersPermission() {
-        viewModelScope.launch {
-            _canManageUsers.value = checkPermissionUseCase(Permission.MANAGE_USERS)
-        }
-    }
 
     fun loadUsers() {
         if (_state.value.displayState == null) {

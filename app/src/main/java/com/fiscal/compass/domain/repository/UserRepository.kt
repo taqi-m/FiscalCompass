@@ -21,7 +21,7 @@ interface UserRepository {
 
     suspend fun logout()
     
-    suspend fun addUserToDatabase(userId: String, username: String, email: String, userType: String)
+    suspend fun addUserToDatabase(userId: String, username: String, email: String)
     
     /**
      * Fetches all users from Firebase Firestore and stores them in local database.

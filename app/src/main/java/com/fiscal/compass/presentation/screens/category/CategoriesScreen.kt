@@ -111,22 +111,19 @@ fun CategoriesScreenContent(
         uiState = state.uiState,
         transactionType = state.transactionType,
         categoriesList = state.categories,
-        onEditCategoryClicked = if (state.canEdit) {
-            { category ->
-                onEvent(CategoriesEvent.OnCategoryDialogToggle(CategoryDialogToggle.Edit(category)))
-            }
-        } else null,
-        onDeleteCategoryClicked = if (state.canDelete) {
-            { category ->
-                onEvent(
-                    CategoriesEvent.OnCategoryDialogToggle(
-                        CategoryDialogToggle.Delete(category)
-                    )
+        onEditCategoryClicked = { category ->
+            onEvent(CategoriesEvent.OnCategoryDialogToggle(CategoryDialogToggle.Edit(category)))
+        },
+        onDeleteCategoryClicked = { category ->
+            onEvent(
+                CategoriesEvent.OnCategoryDialogToggle(
+                    CategoryDialogToggle.Delete(category)
                 )
-            }
-        } else null,
-        onAddNewCategoryClicked = if (state.canAdd) { { onEvent(CategoriesEvent.OnCategoryDialogToggle(CategoryDialogToggle.Add)) }
-        } else null,
+            )
+        },
+        onAddNewCategoryClicked = {
+            onEvent(CategoriesEvent.OnCategoryDialogToggle(CategoryDialogToggle.Add))
+        },
         onTransactionTypeChange = { type ->
             onEvent(
                 CategoriesEvent.OnTransactionTypeChange(type)
@@ -336,9 +333,6 @@ fun CategoriesScreenPreview() {
     val appNavController = rememberNavController()
     val state = CategoriesScreenState(
         uiState = UiState.Idle,
-        canAdd = true,
-        canEdit = true,
-        canDelete = true,
         categories = CategoryUi.dummyList,
         transactionType = TransactionType.entries.first(),
         currentDialog = CategoriesDialog.Hidden,
@@ -353,9 +347,6 @@ fun CategoriesScreenNoAddPreview() {
     val appNavController = rememberNavController()
     val state = CategoriesScreenState(
         uiState = UiState.Idle,
-        canAdd = false,
-        canEdit = true,
-        canDelete = true,
         categories = CategoryUi.dummyList,
         transactionType = TransactionType.EXPENSE,
         currentDialog = CategoriesDialog.Hidden,

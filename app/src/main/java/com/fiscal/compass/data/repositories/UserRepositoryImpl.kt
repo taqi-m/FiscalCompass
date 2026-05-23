@@ -53,8 +53,8 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun addUserToDatabase(userId: String, username: String, email: String, userType: String) {
-        userDao.insertUser(UserEntity(userId, username, email, userType))
+    override suspend fun addUserToDatabase(userId: String, username: String, email: String) {
+        userDao.insertUser(UserEntity(userId, username, email, ))
     }
     
     override suspend fun syncAllUsersFromFirebase(): List<UserEntity> {

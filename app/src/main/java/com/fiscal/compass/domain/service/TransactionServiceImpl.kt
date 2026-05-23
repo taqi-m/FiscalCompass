@@ -2,7 +2,6 @@ package com.fiscal.compass.domain.service
 
 import android.util.Log
 import com.fiscal.compass.data.mappers.toTransaction
-import com.fiscal.compass.domain.model.rbac.Permission
 import com.fiscal.compass.domain.model.Transaction
 import com.fiscal.compass.domain.model.base.Expense
 import com.fiscal.compass.domain.model.base.Income
@@ -11,7 +10,6 @@ import com.fiscal.compass.domain.repository.ExpenseRepository
 import com.fiscal.compass.domain.repository.IncomeRepository
 import com.fiscal.compass.domain.repository.PersonRepository
 import com.fiscal.compass.domain.usecase.auth.SessionUseCase
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import com.fiscal.compass.domain.util.DateTimeUtil
 import com.fiscal.compass.domain.util.SearchCriteria
 import com.fiscal.compass.domain.util.TransactionType
@@ -34,8 +32,7 @@ class TransactionServiceImpl @Inject constructor(
     private val expenseRepository: ExpenseRepository,
     private val incomeRepository: IncomeRepository,
     private val categoryRepository: CategoryRepository,
-    private val personRepository: PersonRepository,
-    private val checkPermissionUseCase: CheckPermissionUseCase
+    private val personRepository: PersonRepository
 ) : TransactionService {
 
     override suspend fun getTransactionById(transactionId: String, isExpense: Boolean): Transaction {
@@ -224,18 +221,9 @@ class TransactionServiceImpl @Inject constructor(
         val personIds = searchCriteria.getPersonIds()
         val categoryIds = searchCriteria.getCategoryIds()
 
-        // Build userIds list based on permissions — suspend calls are safe inside flow {}
-        val userIds: List<String>? = if (checkPermissionUseCase(Permission.VIEW_ALL_TRANSACTIONS)) {
-            // Admin: null means no user filtering (all users)
-            null
-        } else {
-            // Employee: filter by current user only
-            val userId = sessionUseCase.getCurrentUser()?.uid
-                ?: throw IllegalStateException("User is not logged in")
-            listOf(userId)
-        }
+        val userIds: List<String>? = null
 
-        Log.d("TransactionServiceImpl", "canViewAll: ${userIds == null} | users: $userIds | persons: $personIds | categories: $categoryIds | start: $adjustedStartDate | end: $adjustedEndDate")
+        Log.d("TransactionServiceImpl", "canViewAll: true | users: $userIds | persons: $personIds | categories: $categoryIds | start: $adjustedStartDate | end: $adjustedEndDate")
 
         val expenseFlow = expenseRepository.getAllFiltered(userIds, personIds, categoryIds, adjustedStartDate, adjustedEndDate)
             .map { expenses -> expenses.map { it.toTransaction() } }
@@ -254,16 +242,7 @@ class TransactionServiceImpl @Inject constructor(
     }
 
     override suspend fun loadCurrentMonthTransactions(date: Date?): Flow<Map<Date, List<Transaction>>> {
-        val canViewAll = checkPermissionUseCase(Permission.VIEW_ALL_TRANSACTIONS)
-        val userIds: List<String>? = if (canViewAll) {
-            // Admin: Pass null to indicate no user filtering (all users)
-            null
-        } else {
-            // Employee: Filter by current user only
-            val userId = sessionUseCase.getCurrentUser()?.uid
-                ?: throw IllegalStateException("User is not logged in")
-            listOf(userId)
-        }
+        val userIds: List<String>? = null
 
         val baseTimestamp = date?.time ?: DateTimeUtil.getCurrentTimestamp()
         val startDate = DateTimeUtil.toStartOfMonth(baseTimestamp)
@@ -284,15 +263,7 @@ class TransactionServiceImpl @Inject constructor(
     }
 
     override suspend fun getCurrentMonthIncome(date: Date?): Flow<Double> {
-        val canViewAll = checkPermissionUseCase(Permission.VIEW_ALL_ANALYTICS)
-        val userId: String? = if (canViewAll) {
-            // Admin: Pass null to get sum for all users
-            null
-        } else {
-            // Employee: Get sum for current user only
-            sessionUseCase.getCurrentUser()?.uid
-                ?: throw IllegalStateException("User is not logged in")
-        }
+        val userId: String? = null
 
         val baseTimestamp = date?.time ?: DateTimeUtil.getCurrentTimestamp()
         val startDate = DateTimeUtil.toStartOfMonth(baseTimestamp)
@@ -305,15 +276,7 @@ class TransactionServiceImpl @Inject constructor(
     }
 
     override suspend fun getCurrentMonthExpense(date: Date?): Flow<Double> {
-        val canViewAll = checkPermissionUseCase(Permission.VIEW_ALL_ANALYTICS)
-        val userId: String? = if (canViewAll) {
-            // Admin: Pass null to get sum for all users
-            null
-        } else {
-            // Employee: Get sum for current user only
-            sessionUseCase.getCurrentUser()?.uid
-                ?: throw IllegalStateException("User is not logged in")
-        }
+        val userId: String? = null
 
         val baseTimestamp = date?.time ?: DateTimeUtil.getCurrentTimestamp()
         val startDate = DateTimeUtil.toStartOfMonth(baseTimestamp)
@@ -326,13 +289,7 @@ class TransactionServiceImpl @Inject constructor(
     }
 
     override suspend fun getMonthlyBalance(month: Int, year: Int): Flow<Double> {
-        var userId: String? = sessionUseCase.getCurrentUser()?.uid
-            ?: throw IllegalStateException("User is not logged in")
-
-        val canViewAll = checkPermissionUseCase(Permission.VIEW_ALL_ANALYTICS)
-        if (canViewAll) {
-            userId = null
-        }
+        val userId: String? = null
         val baseTimestamp = DateTimeUtil.setMonth(
             DateTimeUtil.setYear(DateTimeUtil.getCurrentTimestamp(), year),
             month

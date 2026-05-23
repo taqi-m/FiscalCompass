@@ -88,18 +88,6 @@ class PreferenceManagerImpl @Inject constructor(
         sharedPreferences.edit{ putBoolean("user_logged_in", loggedIn)}
     }
 
-    override fun setUserType(userType: String) {
-        sharedPreferences.edit{ putString("user_type", userType)}
-    }
-
-    override fun getUserType(): String? {
-        return sharedPreferences.getString("user_type", null)
-    }
-
-    override fun removeUserType() {
-        remove("user_type")
-    }
-
     override fun setDarkMode(darkMode: Boolean) {
         sharedPreferences.edit { putBoolean("dark_mode", darkMode) }
     }

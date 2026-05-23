@@ -11,7 +11,6 @@ data class UserEntity(
     val userId: String,
     val username: String,
     val email: String,
-    val userType: String,
     val passwordHash: String? = null,
     val firstName: String? = null,
     val lastName: String? = null,

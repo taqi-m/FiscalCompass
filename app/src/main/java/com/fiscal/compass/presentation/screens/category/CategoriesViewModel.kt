@@ -2,11 +2,9 @@ package com.fiscal.compass.presentation.screens.category
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fiscal.compass.domain.model.rbac.Permission
 import com.fiscal.compass.domain.service.CategoryService
 import com.fiscal.compass.domain.service.analytics.AnalyticsEvent
 import com.fiscal.compass.domain.service.analytics.AnalyticsService
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import com.fiscal.compass.domain.util.TransactionType
 import com.fiscal.compass.presentation.mappers.toCategory
 import com.fiscal.compass.presentation.mappers.toUi
@@ -23,13 +21,9 @@ import javax.inject.Inject
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
     private val categoryService: CategoryService,
-    private val checkPermissionUseCase: CheckPermissionUseCase,
     private val analyticsService: AnalyticsService
 ) : ViewModel() {
 
-    private suspend fun checkPermission(permission: Permission): Boolean {
-        return checkPermissionUseCase(permission)
-    }
     private var categoriesCollectionJob: Job? = null
 
     private val _state = MutableStateFlow(CategoriesScreenState())
@@ -37,14 +31,6 @@ class CategoriesViewModel @Inject constructor(
 
     init {
         _state.update { it.copy(uiState = UiState.Loading) }
-        viewModelScope.launch(Dispatchers.IO) {
-            _state.value = _state.value.copy(
-                canAdd = checkPermission(Permission.ADD_CATEGORY),
-                canEdit = checkPermission(Permission.EDIT_CATEGORY),
-                canDelete = checkPermission(Permission.DELETE_CATEGORY),
-                uiState = UiState.Idle
-            )
-        }
         updateCategories()
     }
 
@@ -89,14 +75,6 @@ class CategoriesViewModel @Inject constructor(
         viewModelScope.launch {
             when (event) {
                 is CategoryDialogToggle.Add -> {
-                    if (!checkPermission(Permission.ADD_CATEGORY)) {
-                        updateState {
-                            copy(
-                                uiState = UiState.Error("You don't have permission to add categories")
-                            )
-                        }
-                        return@launch
-                    }
                     updateState {
                         copy(
                             currentDialog = CategoriesDialog.AddCategory,
@@ -105,12 +83,6 @@ class CategoriesViewModel @Inject constructor(
                 }
 
                 is CategoryDialogToggle.Edit -> {
-                    if (!checkPermission(Permission.EDIT_CATEGORY)) {
-                        updateState { copy(
-                            uiState = UiState.Error("You don't have permission to edit categories")
-                        ) }
-                        return@launch
-                    }
                     updateState {
                         copy(
                             currentDialog = CategoriesDialog.EditCategory,
@@ -122,12 +94,6 @@ class CategoriesViewModel @Inject constructor(
                 }
 
                 is CategoryDialogToggle.Delete -> {
-                    if (!checkPermission(Permission.DELETE_CATEGORY)) {
-                        updateState { copy(
-                            uiState = UiState.Error("You don't have permission to delete categories")
-                        ) }
-                        return@launch
-                    }
                     updateState {
                         copy(
                             currentDialog = CategoriesDialog.DeleteCategory,

@@ -104,15 +104,5 @@ fun HomeNavGraph(
                 }
             )
         }
-
-        composable(route = HomeBottomScreen.Users.route) {
-            val userViewModel: UserViewModel = hiltViewModel()
-            val state by userViewModel.state.collectAsState()
-            UserScreen(
-                state = state,
-                onEvent = userViewModel::onEvent,
-                onNavigateToCreateUser = { appNavController.navigate(MainScreens.CreateUser.route) }
-            )
-        }
     }
 }

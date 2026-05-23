@@ -8,7 +8,6 @@ import javax.inject.Singleton
 const val DEFAULT_CATEGORIES_ADDED = "DEFAULT_CATEGORIES_ADDED"
 const val DEFAULT_PERSON_TYPES_ADDED = "DEFAULT_PERSON_TYPES_ADDED"
 const val USER_LOGGED_IN = "USER_LOGGED_IN"
-const val USER_TYPE = "USER_TYPE"
 const val USER_NAME = "USER_NAME"
 const val USER_EMAIL = "USER_EMAIL"
 const val DARK_MODE = "DARK_MODE"
@@ -36,14 +35,6 @@ class AppPreferenceRepositoryImpl @Inject constructor(
         preferenceManager.saveBoolean(USER_LOGGED_IN, loggedIn)
     }
 
-    override fun setUserType(userType: String) {
-        preferenceManager.saveString(USER_TYPE, userType)
-    }
-
-    override fun getUserType(): String? {
-        return preferenceManager.getString(USER_TYPE, "")
-    }
-
     override fun setUserInfo(name: String, email: String) {
         preferenceManager.saveString(USER_NAME, name)
         preferenceManager.saveString(USER_EMAIL, email)
@@ -53,10 +44,6 @@ class AppPreferenceRepositoryImpl @Inject constructor(
         val name = preferenceManager.getString(USER_NAME, "User")
         val email = preferenceManager.getString(USER_EMAIL, "")
         return Pair(name, email)
-    }
-
-    override fun removeUserType() {
-        preferenceManager.remove(USER_TYPE)
     }
 
     override fun setDarkMode(darkMode: Boolean) {

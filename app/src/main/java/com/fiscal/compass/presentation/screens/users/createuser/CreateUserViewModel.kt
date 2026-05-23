@@ -3,10 +3,7 @@ package com.fiscal.compass.presentation.screens.users.createuser
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fiscal.compass.domain.model.Resource
-import com.fiscal.compass.domain.model.rbac.Permission
-import com.fiscal.compass.domain.model.rbac.Role
 import com.fiscal.compass.domain.service.analytics.AnalyticsService
-import com.fiscal.compass.domain.usecase.rbac.CheckPermissionUseCase
 import com.fiscal.compass.domain.usecase.user.CreateUserUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,25 +16,14 @@ import javax.inject.Inject
 @HiltViewModel
 class CreateUserViewModel @Inject constructor(
     private val createUserUseCase: CreateUserUseCase,
-    private val checkPermissionUseCase: CheckPermissionUseCase,
     private val analyticsService: AnalyticsService
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CreateUserScreenState())
     val state: StateFlow<CreateUserScreenState> = _state.asStateFlow()
 
-    private val _hasPermission = MutableStateFlow(false)
+    private val _hasPermission = MutableStateFlow(true)
     val hasPermission: StateFlow<Boolean> = _hasPermission.asStateFlow()
-
-    init {
-        checkManageUsersPermission()
-    }
-
-    private fun checkManageUsersPermission() {
-        viewModelScope.launch {
-            _hasPermission.value = checkPermissionUseCase(Permission.MANAGE_USERS)
-        }
-    }
 
     fun onEvent(event: CreateUserEvent) {
         when (event) {
@@ -55,10 +41,6 @@ class CreateUserViewModel @Inject constructor(
 
             is CreateUserEvent.ConfirmPasswordChanged -> {
                 _state.update { it.copy(confirmPassword = event.confirmPassword) }
-            }
-
-            is CreateUserEvent.RoleChanged -> {
-                _state.update { it.copy(selectedRole = event.role) }
             }
 
             CreateUserEvent.CreateUserClicked -> {
@@ -87,8 +69,7 @@ class CreateUserViewModel @Inject constructor(
             createUserUseCase(
                 name = currentState.name,
                 email = currentState.email,
-                password = currentState.password,
-                role = currentState.selectedRole
+                password = currentState.password
             ).collect { result ->
                 when (result) {
                     is Resource.Loading -> {

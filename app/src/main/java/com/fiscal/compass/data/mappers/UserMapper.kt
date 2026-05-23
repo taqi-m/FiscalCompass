@@ -2,7 +2,6 @@ package com.fiscal.compass.data.mappers
 
 import com.fiscal.compass.data.local.model.UserEntity
 import com.fiscal.compass.domain.model.base.User
-import com.fiscal.compass.domain.model.rbac.Role
 import com.google.firebase.Timestamp
 import java.util.Date
 
@@ -13,7 +12,6 @@ fun Map<String, Any>.toUserEntity(userId: String): UserEntity? {
     return try {
         val username = this["name"] as? String ?: return null
         val email = this["email"] as? String ?: return null
-        val userType = this["userType"] as? String ?: "EMPLOYEE"
         val passwordHash = this["passwordHash"] as? String
         val firstName = this["firstName"] as? String
         val lastName = this["lastName"] as? String
@@ -42,7 +40,6 @@ fun Map<String, Any>.toUserEntity(userId: String): UserEntity? {
             userId = userId,
             username = username,
             email = email,
-            userType = userType,
             passwordHash = passwordHash,
             firstName = firstName,
             lastName = lastName,
@@ -65,7 +62,6 @@ fun UserEntity.toUser(): User {
         userId = this.userId,
         username = this.username,
         email = this.email,
-        userType = Role.fromString(this.userType),
         passwordHash = this.passwordHash,
         firstName = this.firstName,
         lastName = this.lastName,
@@ -85,7 +81,6 @@ fun User.toEntity(): UserEntity {
         userId = this.userId,
         username = this.username,
         email = this.email,
-        userType = this.userType.name,
         passwordHash = this.passwordHash,
         firstName = this.firstName,
         lastName = this.lastName,
@@ -104,7 +99,6 @@ fun UserEntity.toFirestoreMap(): Map<String, Any?> {
     return mapOf(
         "name" to this.username,
         "email" to this.email,
-        "userType" to this.userType,
         "passwordHash" to this.passwordHash,
         "firstName" to this.firstName,
         "lastName" to this.lastName,

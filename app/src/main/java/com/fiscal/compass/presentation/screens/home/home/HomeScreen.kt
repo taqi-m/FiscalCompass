@@ -86,12 +86,9 @@ fun HomeScreen(
     val items = mutableListOf(
         HomeBottomScreen.Dashboard,
         HomeBottomScreen.Analytics,
+        HomeBottomScreen.Categories,
+        HomeBottomScreen.People
     )
-    if (state.canViewCategories) items.add(HomeBottomScreen.Categories)
-    if (state.canViewPeople) {
-        items.add(HomeBottomScreen.People)
-        items.add(HomeBottomScreen.Users)
-    }
 
     val homeNavController = rememberNavController()
     val navBackStackEntry by homeNavController.currentBackStackEntryAsState()
@@ -122,7 +119,7 @@ fun HomeScreen(
 
                 HomeBottomScreen.People.route -> FabConfig(
                     primary = primaryAddTransaction,
-                    secondary = if (state.canAddPerson) FabAction(
+                    secondary = FabAction(
                         iconRes = R.drawable.ic_add_24,
                         label = "Person",
                         contentDescription = "Add Person",
@@ -133,17 +130,7 @@ fun HomeScreen(
                                 )
                             )
                         }
-                    ) else null
-                )
-
-                HomeBottomScreen.Users.route -> FabConfig(
-                    primary = primaryAddTransaction,
-                    secondary = if (state.canManageUsers) FabAction(
-                        iconRes = R.drawable.ic_add_24,
-                        label = "User",
-                        contentDescription = "Create User",
-                        onClick = { appNavController.navigate(MainScreens.CreateUser.route) }
-                    ) else null
+                    )
                 )
 
                 else -> null
@@ -230,10 +217,7 @@ fun HomeScreenPreview() {
     FiscalCompassTheme {
         HomeScreen(
             appNavController = rememberNavController(),
-            HomeScreenState(
-                canViewPeople = true,
-                canViewCategories = true
-            ),
+            HomeScreenState(),
             onEvent = {}
         )
     }

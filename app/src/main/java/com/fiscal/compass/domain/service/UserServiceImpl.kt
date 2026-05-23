@@ -81,11 +81,10 @@ class UserServiceImpl @Inject constructor(
     override suspend fun addUserToDatabase(
         userId: String,
         username: String,
-        email: String,
-        userType: String
+        email: String
     ): Result<Any> {
         return try {
-            userRepository.addUserToDatabase(userId, username, email, userType)
+            userRepository.addUserToDatabase(userId, username, email)
             Result.success("User added to database successfully.")
         } catch (exception: Exception) {
             Result.failure(exception)
