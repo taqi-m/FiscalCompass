@@ -5,7 +5,7 @@ import com.fiscal.compass.BuildConfig
 import com.fiscal.compass.domain.initialization.AppInitializationManager
 import com.fiscal.compass.domain.service.analytics.AnalyticsService
 import com.fiscal.compass.domain.service.crashlytics.CrashlyticsService
-import com.fiscal.compass.domain.sync.AutoSyncManager
+import com.fiscal.compass.infrastructure.worker.SyncScheduler
 import com.fiscal.compass.ui.util.DataStoreManager
 import com.fiscal.compass.ui.util.PreferenceUtil
 import com.google.firebase.FirebaseApp
@@ -22,7 +22,7 @@ class FiscalCompassApp : Application() {
     @Inject
     lateinit var dataStoreManager: DataStoreManager
     @Inject
-    lateinit var autoSyncManager: AutoSyncManager
+    lateinit var syncScheduler: SyncScheduler
     @Inject
     lateinit var initializationManager: AppInitializationManager
     @Inject
@@ -47,7 +47,8 @@ class FiscalCompassApp : Application() {
         // Initialize PreferenceUtil with the injected DataStoreManager and the applicationScope
         PreferenceUtil.initialize(dataStoreManager, applicationScope)
 
-        autoSyncManager.initialize(scope = applicationScope)
+        // Initializes the 3-hour background synchronization loop natively with WorkManager
+        syncScheduler.schedulePeriodicSync(intervalHours = 3)
 
         initializationManager.initialize(scope = applicationScope)
     }

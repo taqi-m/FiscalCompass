@@ -121,24 +121,17 @@ dependencies {
     implementation(project(":features:search"))
 
     implementation(libs.hilt.android)
-    implementation(libs.androidx.compose.runtime)
     debugImplementation(libs.ui.tooling)
     ksp(libs.hilt.android.compiler)
-    implementation(libs.hilt.navigation.compose)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.animation.compose)
-    implementation(libs.androidx.navigation.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.android.material)
-    implementation(libs.androidx.datastore)
-    implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.charts)
 
@@ -146,6 +139,11 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
+
+    // WorkManager & Hilt Worker
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 
     //Firebase dependencies
     implementation(platform(libs.firebase.bom))

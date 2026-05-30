@@ -7,7 +7,7 @@ import com.fiscal.compass.data.repositories.ExpenseRepositoryImpl
 import com.fiscal.compass.data.repositories.IncomeRepositoryImpl
 import com.fiscal.compass.data.repositories.UserRepositoryImpl
 import com.fiscal.compass.domain.repository.PreferenceManager
-import com.fiscal.compass.data.local.preferences.PreferenceManagerImpl
+import com.fiscal.compass.data.database.preferences.PreferenceManagerImpl
 import com.fiscal.compass.data.repositories.PersonRepositoryImpl
 import com.fiscal.compass.domain.repository.AppPreferenceRepository
 import com.fiscal.compass.domain.repository.AuthRepository

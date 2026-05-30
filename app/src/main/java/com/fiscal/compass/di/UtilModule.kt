@@ -1,6 +1,7 @@
 package com.fiscal.compass.di
 
 import android.content.Context
+import androidx.work.WorkManager
 import com.fiscal.compass.ui.util.DataStoreManager
 import dagger.Module
 import dagger.Provides
@@ -14,6 +15,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object UtilModule {
+
+    @Singleton
+    @Provides
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager {
+        return WorkManager.getInstance(context)
+    }
 
     @Singleton
     @Provides

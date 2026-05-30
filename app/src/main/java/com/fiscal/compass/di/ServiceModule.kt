@@ -1,19 +1,19 @@
 package com.fiscal.compass.di
 
+import com.fiscal.compass.data.managers.NetworkManager
 import com.fiscal.compass.domain.service.CategoryService
-import com.fiscal.compass.domain.service.CategoryServiceImpl
+import com.fiscal.compass.data.network.services.CategoryServiceImpl
 import com.fiscal.compass.domain.service.ExpenseService
-import com.fiscal.compass.domain.service.ExpenseServiceImpl
+import com.fiscal.compass.data.network.services.ExpenseServiceImpl
 import com.fiscal.compass.domain.service.IncomeService
-import com.fiscal.compass.domain.service.IncomeServiceImpl
+import com.fiscal.compass.data.network.services.IncomeServiceImpl
 import com.fiscal.compass.domain.service.PersonService
-import com.fiscal.compass.domain.service.PersonServiceImpl
+import com.fiscal.compass.data.network.services.PersonServiceImpl
 import com.fiscal.compass.domain.service.TransactionService
-import com.fiscal.compass.domain.service.TransactionServiceImpl
+import com.fiscal.compass.data.network.services.TransactionServiceImpl
 import com.fiscal.compass.domain.service.UserService
-import com.fiscal.compass.domain.service.UserServiceImpl
-import com.fiscal.compass.domain.sync.strategy.PermissionBasedSyncQueryStrategy
-import com.fiscal.compass.domain.sync.strategy.SyncQueryStrategy
+import com.fiscal.compass.data.network.services.UserServiceImpl
+import com.fiscal.compass.domain.network.INetworkManager
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -62,7 +62,7 @@ abstract class ServiceModule {
 
     @Binds
     @Singleton
-    abstract fun bindSyncQueryStrategy(
-        permissionBasedStrategy: PermissionBasedSyncQueryStrategy
-    ): SyncQueryStrategy
+    abstract fun bindNetworkManager(
+        networkManager: NetworkManager
+    ): INetworkManager
 }

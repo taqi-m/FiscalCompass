@@ -34,6 +34,24 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 
+    //Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.functions)
+
+
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    //Update system dependencies
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+
     // DataStore
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.datastore.preferences)

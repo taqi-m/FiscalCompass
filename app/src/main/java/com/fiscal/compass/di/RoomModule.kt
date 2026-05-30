@@ -2,12 +2,12 @@ package com.fiscal.compass.di
 
 import android.content.Context
 import androidx.room.Room
-import com.fiscal.compass.data.local.AppDatabase
-import com.fiscal.compass.data.local.dao.CategoryDao
-import com.fiscal.compass.data.local.dao.ExpenseDao
-import com.fiscal.compass.data.local.dao.IncomeDao
-import com.fiscal.compass.data.local.dao.PersonDao
-import com.fiscal.compass.data.local.dao.UserDao
+import com.fiscal.compass.data.database.AppDatabase
+import com.fiscal.compass.data.database.dao.CategoryDao
+import com.fiscal.compass.data.database.dao.ExpenseDao
+import com.fiscal.compass.data.database.dao.IncomeDao
+import com.fiscal.compass.data.database.dao.PersonDao
+import com.fiscal.compass.data.database.dao.UserDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

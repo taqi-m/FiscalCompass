@@ -4,11 +4,11 @@ import android.content.Context
 import android.util.Log
 import com.fiscal.compass.BuildConfig
 import com.fiscal.compass.domain.service.analytics.AnalyticsService
-import com.fiscal.compass.domain.service.analytics.FirebaseAnalyticsService
-import com.fiscal.compass.domain.service.analytics.NoOpAnalyticsService
+import com.fiscal.compass.data.network.services.analytics.FirebaseAnalyticsService
+import com.fiscal.compass.data.network.services.analytics.NoOpAnalyticsService
 import com.fiscal.compass.domain.service.crashlytics.CrashlyticsService
-import com.fiscal.compass.domain.service.crashlytics.FirebaseCrashlyticsService
-import com.fiscal.compass.domain.service.crashlytics.NoOpCrashlyticsService
+import com.fiscal.compass.data.network.services.crashlytics.FirebaseCrashlyticsService
+import com.fiscal.compass.data.network.services.crashlytics.NoOpCrashlyticsService
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.Module

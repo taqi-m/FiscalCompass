@@ -1,5 +1,7 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    id("java-library")
+    alias(libs.plugins.java.library)
     alias(libs.plugins.jetbrains.kotlin.jvm)
 }
 
@@ -10,16 +12,31 @@ java {
 
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_11
     }
 }
 
 dependencies {
     implementation(project(":core:common"))
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.androidx.compose.runtime)
-    // Coroutines
+
+    // Core Logic Utilities
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+
     // DI
-    implementation("javax.inject:javax.inject:1")
+    implementation(libs.javax.inject)
+
+    /*
+    //Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.functions)
+
+    //Update system dependencies
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+    */
 }

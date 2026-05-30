@@ -15,6 +15,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+
+
+        buildConfigField("String", "GITHUB_REPO_OWNER", "\"taqi-m\"")
+        buildConfigField("String", "GITHUB_REPO_NAME", "\"FiscalCompass\"")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -24,6 +28,9 @@ android {
         jvmTarget = "11"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
@@ -33,10 +40,12 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 
-    // Firebase
+    //Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.functions)
 
     // Network

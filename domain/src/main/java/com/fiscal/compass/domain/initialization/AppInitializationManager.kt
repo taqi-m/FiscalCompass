@@ -1,0 +1,207 @@
+package com.fiscal.compass.domain.initialization
+
+import com.fiscal.compass.domain.initialization.steps.CategoriesInitStep
+import com.fiscal.compass.domain.initialization.steps.ExpensesInitStep
+import com.fiscal.compass.domain.initialization.steps.IncomesInitStep
+import com.fiscal.compass.domain.initialization.steps.InitializationStep
+import com.fiscal.compass.domain.initialization.steps.PersonsInitStep
+import com.fiscal.compass.domain.initialization.steps.UsersInitStep
+import com.fiscal.compass.domain.model.sync.SyncType
+import com.fiscal.compass.domain.network.INetworkManager
+import com.fiscal.compass.domain.sync.SyncDependencyManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.collections.plus
+
+data class InitializationStatus(
+    val isInitializing: Boolean = false,
+    val currentStep: String? = null,
+    val completedSteps: List<SyncType> = emptyList(),
+    val pendingSteps: List<SyncType> = emptyList(),
+    val progress: Float = 0f,
+    val error: String? = null,
+    val isCompleted: Boolean = false
+)
+
+/**
+ * Pure Polymorphic Initialization Manager - ZERO when statements!
+ * 
+ * Uses:
+ * - Strategy Pattern: Gets role-specific behavior from UserBehaviorFactory
+ * - Command Pattern: Each InitializationStep executes itself
+ * - Polymorphism: Virtual dispatch instead of conditional logic
+ * 
+ * This class has NO knowledge of specific roles or steps - it just iterates
+ * and calls polymorphic methods. TRUE OOP!
+ */
+@Singleton
+class AppInitializationManager @Inject constructor(
+    private val dependencyManager: SyncDependencyManager,
+    private val networkManager: INetworkManager,
+    private val usersStep: UsersInitStep,
+    private val categoriesStep: CategoriesInitStep,
+    private val personsStep: PersonsInitStep,
+    private val expensesStep: ExpensesInitStep,
+    private val incomesStep: IncomesInitStep
+) {
+
+    private lateinit var coroutineScope: CoroutineScope
+
+    private val _initializationStatus = MutableStateFlow(InitializationStatus())
+    val initializationStatus: StateFlow<InitializationStatus> = _initializationStatus.asStateFlow()
+
+    fun initialize(scope: CoroutineScope) {
+        coroutineScope = scope
+    }
+
+    suspend fun initializeApp(): Boolean {
+//        val userId = auth.currentUser?.uid ?: return false
+
+        if (!networkManager.isOnline()) {
+            updateStatus { copy(error = "Network connection required for initialization") }
+            return false
+        }
+
+        // Check if already initialized
+        if (dependencyManager.isInitialized(SyncType.ALL)) {
+            updateStatus { copy(isCompleted = true, progress = 1f) }
+            return true
+        }
+
+        updateStatus {
+            copy(
+                isInitializing = true,
+                error = null,
+                pendingSteps = dependencyManager.getPendingInitializations()
+            )
+        }
+
+        // Execute all steps for every user
+        val steps = listOf(
+            usersStep,
+            categoriesStep,
+            personsStep,
+            expensesStep,
+            incomesStep
+        )
+
+        return try {
+            executeSteps(steps)
+        } catch (e: Exception) {
+//            Log.e(TAG, "Initialization failed", e)
+            updateStatus {
+                copy(
+                    isInitializing = false,
+                    error = e.message ?: "Initialization failed"
+                )
+            }
+            false
+        }
+    }
+
+    /**
+     * Executes initialization steps.
+     */
+    private suspend fun executeSteps(
+        steps: List<InitializationStep>
+    ): Boolean {
+        val totalSteps = steps.size
+        var completedCount = 0
+
+        updateStatus { copy(isInitializing = true, error = null) }
+
+        try {
+            // Pure iteration - NO when statements needed!
+            for (step in steps) {
+                // Polymorphic call: each step decides if it should run
+                if (!step.shouldExecute()) {
+//                    Log.d(TAG, "Skipping step: ${step.getStepName()}")
+                    completedCount++
+                    updateStatus { copy(progress = completedCount.toFloat() / totalSteps) }
+                    continue
+                }
+
+                // Polymorphic call: get step name for UI
+                val stepName = step.getStepName()
+                updateStatus { copy(currentStep = stepName) }
+//                Log.d(TAG, "Executing step: $stepName")
+
+                // THE MAGIC: Polymorphic dispatch - NO when statement!
+                // Each step knows how to execute itself!
+                step.execute()
+
+                // Polymorphic call: each step marks itself complete
+                step.markAsComplete()
+
+                // Update progress
+                val syncType = step.getSyncType()
+                if (syncType != null) {
+                    updateStatus {
+                        copy(
+                            completedSteps = completedSteps + syncType,
+                            progress = (++completedCount).toFloat() / totalSteps
+                        )
+                    }
+                } else {
+                    completedCount++
+                    updateStatus { copy(progress = completedCount.toFloat() / totalSteps) }
+                }
+
+//                Log.d(TAG, "Completed step: $stepName")
+            }
+
+            // Mark all complete
+            dependencyManager.markAsInitialized(SyncType.ALL)
+
+            updateStatus {
+                copy(
+                    isInitializing = false,
+                    isCompleted = true,
+                    progress = 1f,
+                    currentStep = null,
+                    pendingSteps = emptyList()
+                )
+            }
+
+//            Log.d(TAG, "Initialization completed successfully")
+            return true
+
+        } catch (e: Exception) {
+//            Log.e(TAG, "Step execution failed", e)
+            throw e
+        }
+    }
+
+    private fun updateStatus(update: InitializationStatus.() -> InitializationStatus) {
+        _initializationStatus.value = _initializationStatus.value.update()
+    }
+
+    suspend fun retryInitialization(): Boolean {
+        return initializeApp()
+    }
+
+    fun skipInitialization(userId: String) {
+        // Force mark as initialized (for offline scenarios)
+        dependencyManager.markAsInitialized(SyncType.CATEGORIES)
+        dependencyManager.markAsInitialized(SyncType.PERSONS)
+        dependencyManager.markAsInitialized(SyncType.ALL)
+
+        updateStatus {
+            copy(
+                isInitializing = false,
+                isCompleted = true,
+                progress = 1f,
+                currentStep = null,
+                error = null
+            )
+        }
+    }
+
+    companion object {
+        private const val TAG = "AppInitManager"
+    }
+}
